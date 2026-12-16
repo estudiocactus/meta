@@ -84,6 +84,9 @@ on:
       HEROUI_AUTH_TOKEN:
         description: HeroUI Pro install-time token, read by the @heroui-pro/react postinstall script
         required: false
+      NPM_STOWLOG_TOKEN:
+        description: Read-only token of the private @stowlog npm org, written to the runner's user-level ~/.npmrc when set
+        required: false
       POSTHOG_CLI_HOST:
         description: PostHog host for posthog-cli, exposed to the post-build command only
         required: false
@@ -120,6 +123,7 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
+      NPM_STOWLOG_TOKEN: ${{ secrets.NPM_STOWLOG_TOKEN }}
       TURBO_TELEMETRY_DISABLED: "1"
       VERCEL_TELEMETRY_DISABLED: "1"
     steps:
@@ -142,6 +146,14 @@ jobs:
         run: |
           echo "PNPM_HOME=$HOME/.local/share/pnpm" >> "$GITHUB_ENV"
           echo "$HOME/.local/share/pnpm/bin" >> "$GITHUB_PATH"
+
+      # pnpm ignores ${VAR} credentials in a project's committed .npmrc, so
+      # the reference goes in the user-level one, expanded from the env above.
+      # Only when the caller passes the token: an unset reference would send
+      # the literal "${NPM_STOWLOG_TOKEN}" and break every install.
+      - name: Authenticate the private @stowlog npm org
+        if: ${{ env.NPM_STOWLOG_TOKEN != '' }}
+        run: echo '//registry.npmjs.org/:_authToken=${NPM_STOWLOG_TOKEN}' >> ~/.npmrc
 
       - name: Setup Node.js
         uses: actions/setup-node@v5

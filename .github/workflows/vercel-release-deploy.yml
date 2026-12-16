@@ -53,6 +53,8 @@ on:
         required: false
       HEROUI_AUTH_TOKEN:
         required: false
+      NPM_STOWLOG_TOKEN:
+        required: false
       POSTHOG_CLI_HOST:
         required: false
       POSTHOG_CLI_ENV_ID:
